@@ -1,5 +1,7 @@
-from aoc import parse_file, Point, InputType
+from aoc import parse_file, Point, InputType, visualise
 from dataclasses import dataclass
+from pathlib import Path
+import paintbychar as pbc
 
 
 @dataclass(frozen=True)
@@ -7,37 +9,53 @@ class Line:
     point1: Point
     point2: Point
 
-    def get_points_in_line(self):
-        diff = self.point2.diff(self.point1)
-        unit_diff = diff.div_mod(diff.length)
-        points = {self.point1, self.point2}
-        p = self.point1
-        for i in range(diff.length):
-            p = p.add(unit_diff)
-            points.add(p)
+    def get_points_on_line(self, allow_diagonals: bool = True):
+        xmin = min(self.point1.x, self.point2.x)
+        xmax = max(self.point1.x, self.point2.x)
+        ymin = min(self.point1.y, self.point2.y)
+        ymax = max(self.point1.y, self.point2.y)
+        points = set()
+        if xmin == xmax:  # vertical
+            points = {Point(xmin, y) for y in range(ymin, ymax+1)}
+        elif ymin == ymax:
+            points = {Point(x, ymin) for x in range(xmin, xmax + 1)}
+        if allow_diagonals and xmin != xmax and ymin != ymax:
+            points = {self.point1, self.point2}
+            unit_vector = Point(
+                -(self.point1.x - self.point2.x) //abs((self.point1.x - 
+                                                        self.point2.x)),
+                -(self.point1.y - self.point2.y) // abs((self.point1.y -
+                                                         self.point2.y))
+            )
+            p = self.point1
+            for i in range(xmin, xmax):
+                p = p.add(unit_vector)
+                points.add(p)    
+            
         return points
-
+    
 
 @dataclass
 class Grid:
     lines: list[Line]
 
-    def fill_points(self):
-        num = 0
+    def fill_points(self, diag: bool = True):
         points = {}
         for line in self.lines:
-            if line.point1.x != line.point2.x or line.point1.y != line.point2.y:
-                continue
-            for p in line.get_points_in_line():
-                if p in points:
-                    points[p] += 1
-                else:
-                    points[p] = 1
+            for p in line.get_points_on_line(allow_diagonals=diag):
+                if p not in points:
+                    points[p] = 0
+                points[p] += 1
         return points
 
-    def get_overlaps(self):
-        points = self.fill_points()
-        return len({p for p in points.values() if p>1})
+    def get_overlaps(self, diag: bool = True):
+        points = self.fill_points(diag)
+        #string = visualise({p: f'{c}' for p, c in points.items()})
+        #img = pbc.paint(string, preset='viridis')
+        #pbc.save_image(img, Path(f'./dataviz/overlaps{len(points)}.png'))
+        return len({p for p, c in points.items() if c>1})
+
+
 
 
 def parse(input_type: InputType):
@@ -56,8 +74,13 @@ def parse(input_type: InputType):
 
 def part1(input_type: InputType):
     grid = parse(input_type)
-    print(f'Part 1: {grid.get_overlaps()}')
+    print(f'Part 1: {grid.get_overlaps(diag=False)}')
 
+
+def part2(input_type: InputType):
+    grid = parse(input_type)
+    print(f'Part 2: {grid.get_overlaps(diag=True)}')
 
 if __name__ == '__main__':
-    part1(InputType.EXAMPLE)
+    part1(InputType.INPUT)
+    part2(InputType.INPUT)
