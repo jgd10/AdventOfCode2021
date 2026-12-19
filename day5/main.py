@@ -1,4 +1,5 @@
-from aoc import parse_file, Point, InputType, visualise
+from aoc import (parse_file, Point, InputType, visualise, AOC_GOLD_RGB, 
+                 AOC_RED_RGB, AOC_BLUE_RGB, AOC_GREEN_RGB)
 from dataclasses import dataclass
 from pathlib import Path
 import paintbychar as pbc
@@ -50,9 +51,14 @@ class Grid:
 
     def get_overlaps(self, diag: bool = True):
         points = self.fill_points(diag)
-        #string = visualise({p: f'{c}' for p, c in points.items()})
-        #img = pbc.paint(string, preset='viridis')
-        #pbc.save_image(img, Path(f'./dataviz/overlaps{len(points)}.png'))
+        string = visualise({p: f'{c}' for p, c in points.items()})
+        img = pbc.paint(string, value_colors={'.': AOC_BLUE_RGB, 
+                                              '1': AOC_GOLD_RGB, 
+                                              '2': AOC_RED_RGB,
+                                              '3': AOC_RED_RGB,
+                                              '4': AOC_RED_RGB,
+                                              '5': AOC_RED_RGB})
+        pbc.save_image(img, Path(f'./dataviz/overlaps{len(points)}.png'))
         return len({p for p, c in points.items() if c>1})
 
 
@@ -82,5 +88,5 @@ def part2(input_type: InputType):
     print(f'Part 2: {grid.get_overlaps(diag=True)}')
 
 if __name__ == '__main__':
-    part1(InputType.INPUT)
-    part2(InputType.INPUT)
+    part1(InputType.EXAMPLE)
+    part2(InputType.EXAMPLE)
