@@ -2,6 +2,8 @@ input.txt
 */target/
 target/
 *.png
+*.mp4
+*.gif
 dataviz/*
 .venv/
 venv/
