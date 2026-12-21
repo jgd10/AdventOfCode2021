@@ -527,8 +527,8 @@ class Vector:
 
 def visualise(points: dict[Point, str], filepath: pathlib.Path = None,
               print_: bool = False):
-    xmax = max({p.x for p in points})
-    ymax = max({p.y for p in points})
+    xmax = max({p.x for p in points}) + 1
+    ymax = max({p.y for p in points}) + 1
     data = [['.' for __ in range(xmax)] for _ in range(ymax)]
     for i in range(xmax):
         for j in range(ymax):
